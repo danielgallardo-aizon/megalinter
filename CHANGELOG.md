@@ -154,7 +154,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
     - Relative `REPORT_OUTPUT_FOLDER` and `DEFAULT_WORKSPACE` start from your repository ([#10135](https://github.com/oxsecurity/megalinter/issues/10135)), and an absolute `LINTER_RULES_PATH` is used as is
     - `SHOW_ELAPSED_TIME`, `CONSOLE_REPORTER_SECTIONS` and `LOG_LEVEL` follow their documentation, and documented default values are corrected ([#10131](https://github.com/oxsecurity/megalinter/issues/10131), [#10133](https://github.com/oxsecurity/megalinter/issues/10133))
-    - **`FAIL_IF_MISSING_LINTER_IN_FLAVOR: true`** also works with `FLAVOR_SUGGESTIONS: false`, instead of silently passing without the missing linters
+    - **`FAIL_IF_MISSING_LINTER_IN_FLAVOR: true`** is no longer ignored when `FLAVOR_SUGGESTIONS` is `false`
       - If your run now stops, use a flavor or a custom flavor containing these linters, or disable them
       - Missing `REPOSITORY_*` linters alone still do not stop the run
     - Pre-commands with `venv` and `cwd: workspace` run in your workspace
