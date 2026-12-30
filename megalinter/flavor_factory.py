@@ -77,6 +77,10 @@ def get_image_flavor():
     return config.get(None, "MEGALINTER_FLAVOR", "all")
 
 
+def is_fail_if_missing_linter(request_id):
+    return config.get(request_id, "FAIL_IF_MISSING_LINTER_IN_FLAVOR", "false") == "true"
+
+
 # Compare linters active for the current repo, and linters available in the current MegaLinter image flavor
 def check_active_linters_match_flavor(active_linters, request_id):
     flavor = get_image_flavor()
@@ -102,6 +106,13 @@ def check_active_linters_match_flavor(active_linters, request_id):
         # Don't warn/stop if missing linters are repository ones (mostly OX.security related)
         if not are_all_repository_linters(missing_linters):
             missing_linters_str = ", ".join(missing_linters)
+            fail_if_missing = is_fail_if_missing_linter(request_id)
+            ignore_advice = (
+                "- let the run continue without them by setting config variable "
+                "FAIL_IF_MISSING_LINTER_IN_FLAVOR to false"
+                if fail_if_missing
+                else "- ignore this message by setting config variable FLAVOR_SUGGESTIONS to false"
+            )
             logging.warning(
                 f"MegaLinter flavor [{flavor}] doesn't contain linters {missing_linters_str}.\n"
                 "As they're not available in this docker image, they will not be processed\n"
@@ -109,17 +120,10 @@ def check_active_linters_match_flavor(active_linters, request_id):
                 f"- use default flavor {ML_REPO}\n"
                 "- add ignored linters in DISABLE or DISABLE_LINTERS variables in your .mega-linter.yml config file "
                 "located in your root directory\n"
-                "- ignore this message by setting config variable FLAVOR_SUGGESTIONS to false"
+                f"{ignore_advice}"
             )
             # Stop the process if user wanted so in case of missing linters
-            if (
-                config.get(
-                    request_id,
-                    "FAIL_IF_MISSING_LINTER_IN_FLAVOR",
-                    "",
-                )
-                == "true"
-            ):
+            if fail_if_missing:
                 logging.error(
                     'Missing linter and FAIL_IF_MISSING_LINTER_IN_FLAVOR has been set to "true": Stop run'
                 )

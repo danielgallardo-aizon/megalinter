@@ -885,7 +885,12 @@ class Megalinter:
         }
 
         # Build linters from descriptor files
-        # if flavor selected and no flavor suggestion, ignore linters that aren't in current flavor)
+        # if flavor selected, no flavor suggestion and no fail if missing linter,
+        # ignore linters that aren't in current flavor
+        is_flavor_without_suggestions = (
+            self.megalinter_flavor not in ("all", "none")
+            and config.get(self.request_id, "FLAVOR_SUGGESTIONS", "true") != "true"
+        )
         if self.megalinter_flavor == "none":
             # Single linter docker image
             unique_linter = config.get(self.request_id, "SINGLE_LINTER")
@@ -894,8 +899,8 @@ class Megalinter:
             )
         elif (
             # Flavored MegaLinter
-            self.megalinter_flavor != "all"
-            and config.get(self.request_id, "FLAVOR_SUGGESTIONS", "true") != "true"
+            is_flavor_without_suggestions
+            and not flavor_factory.is_fail_if_missing_linter(self.request_id)
         ):
             all_linters = linter_factory.list_flavor_linters(
                 linter_init_params, self.megalinter_flavor, self.plugin_descriptors
@@ -908,8 +913,18 @@ class Megalinter:
 
         # A single linter image only knows its own linter
         if self.megalinter_flavor != "none":
+            known_linters = all_linters
+            if is_flavor_without_suggestions:
+                flavor_linters = flavor_factory.list_flavor_linters(
+                    self.megalinter_flavor
+                )
+                known_linters = [
+                    linter
+                    for linter in all_linters
+                    if linter.name in flavor_linters or linter.is_plugin is True
+                ]
             self.check_unknown_linters_references(
-                {linter.name for linter in all_linters}
+                {linter.name for linter in known_linters}
             )
 
         skipped_linters = []
