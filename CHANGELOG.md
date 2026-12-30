@@ -156,7 +156,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `SHOW_ELAPSED_TIME`, `CONSOLE_REPORTER_SECTIONS` and `LOG_LEVEL` follow their documentation, and documented default values are corrected ([#10131](https://github.com/oxsecurity/megalinter/issues/10131), [#10133](https://github.com/oxsecurity/megalinter/issues/10133))
     - **`FAIL_IF_MISSING_LINTER_IN_FLAVOR: true`** is no longer ignored when `FLAVOR_SUGGESTIONS` is `false`
       - If your run now stops, use a flavor or a custom flavor containing these linters, or disable them
-      - Missing `REPOSITORY_*` linters alone still do not stop the run
+      - It still does not fail if only `REPOSITORY_*` linters are missing
     - Pre-commands with `venv` and `cwd: workspace` run in your workspace
     - A comment or trailing comma in `package.json` no longer stops the run
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
