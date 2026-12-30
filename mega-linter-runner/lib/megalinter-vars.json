@@ -8809,7 +8809,7 @@
       "name": "FAIL_IF_MISSING_LINTER_IN_FLAVOR",
       "type": "boolean",
       "title": "Fail if missing linter",
-      "description": "If set to true, MegaLinter fails if a linter is missing in the selected flavor",
+      "description": "If set to true, MegaLinter fails if an active linter is missing in the selected flavor. It does not fail if only REPOSITORY_* linters are missing",
       "default": false,
       "category": "GENERAL",
       "section": "ERRORS"
